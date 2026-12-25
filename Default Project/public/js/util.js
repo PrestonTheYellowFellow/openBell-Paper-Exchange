@@ -3,10 +3,18 @@
 export const $ = (selector, root = document) => root.querySelector(selector);
 export const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-export const reduceMotion = () =>
-  typeof window !== 'undefined' &&
-  window.matchMedia &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reduceMotion = () => {
+  if (typeof document !== 'undefined') {
+    const mode = document.documentElement.dataset.motion;
+    if (mode === 'reduced') return true;
+    if (mode === 'full') return false;
+  }
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+};
 
 /* ----------------------------- numbers ----------------------------- */
 

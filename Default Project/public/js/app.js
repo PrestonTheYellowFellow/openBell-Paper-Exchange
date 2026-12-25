@@ -2,6 +2,7 @@
 
 import { fetchMarket, fetchChart, connectStream } from './api.js';
 import { PriceChart, sparkSvg } from './chart.js';
+import { initUI } from './ui.js';
 import {
   $,
   $$,
@@ -109,6 +110,7 @@ const el = {
   tapeTrack: $('#tapeTrack'),
   viewTrade: $('#viewTrade'),
   viewPortfolio: $('#viewPortfolio'),
+  viewSettings: $('#viewSettings'),
   liveChip: $('#liveChip'),
   liveText: $('#liveText'),
   watchSearch: $('#watchSearch'),
@@ -1844,12 +1846,12 @@ function renderPortfolio({ first = false, live = false, force = false } = {}) {
 function moveNavThumb() {
   const active = el.nav.querySelector('.nav-item.is-active');
   if (!active) return;
-  el.nav.style.setProperty('--thumb-x', `${active.offsetLeft - el.nav.clientLeft}px`);
+  el.nav.style.setProperty('--thumb-x', `${active.offsetLeft}px`);
   el.nav.style.setProperty('--thumb-w', `${active.offsetWidth}px`);
 }
 
 function setView(view, { scroll = false } = {}) {
-  const target = view === 'portfolio' ? 'portfolio' : 'trade';
+  const target = view === 'portfolio' ? 'portfolio' : view === 'settings' ? 'settings' : 'trade';
   const changed = target !== currentView;
   currentView = target;
   for (const item of el.navItems) {
@@ -1860,10 +1862,13 @@ function setView(view, { scroll = false } = {}) {
   }
   el.viewTrade.hidden = target !== 'trade';
   el.viewPortfolio.hidden = target !== 'portfolio';
+  el.viewSettings.hidden = target !== 'settings';
   el.viewTrade.classList.toggle('is-active', target === 'trade');
   el.viewPortfolio.classList.toggle('is-active', target === 'portfolio');
+  el.viewSettings.classList.toggle('is-active', target === 'settings');
   if (changed) {
-    const activeView = target === 'trade' ? el.viewTrade : el.viewPortfolio;
+    const activeView =
+      target === 'trade' ? el.viewTrade : target === 'portfolio' ? el.viewPortfolio : el.viewSettings;
     activeView.style.animation = 'none';
     void activeView.offsetWidth;
     activeView.style.animation = '';
@@ -2266,6 +2271,41 @@ function init() {
   state = loaded || createInitialState({ onboarded: false });
   selected = typeof state.selected === 'string' && state.selected ? state.selected : 'NVDA';
   tx = { side: 'buy', type: 'market', qty: '1', limit: '' };
+
+  initUI({
+    onChange: () => {
+      moveNavThumb();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => moveNavThumb()).catch(() => {});
+      }
+    },
+    onAnnounce: (message) => announce(message),
+    onReset: (changed) => {
+      moveNavThumb();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => moveNavThumb()).catch(() => {});
+      }
+      if (changed) {
+        toast({
+          kind: 'neutral',
+          icon: 'refresh',
+          title: 'Appearance reset',
+          body: 'Theme, accent, type and accessibility settings are back to their defaults.',
+          ttl: 3600,
+        });
+        announce('Appearance settings reset to defaults.');
+      }
+    },
+    onSaveError: () => {
+      toast({
+        kind: 'alert',
+        icon: 'alert',
+        title: 'Preferences won’t be saved',
+        body: 'This browser is blocking local storage, so appearance changes only last until you reload.',
+        ttl: 6000,
+      });
+    },
+  });
 
   bindEvents();
   initChart();

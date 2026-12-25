@@ -75,7 +75,7 @@
     border-radius: 10px;
   }
   .watch-row.is-active {
-    border-color: rgba(20, 24, 19, 0.07);
+    border-color: var(--line);
   }
   .watch-row::before,
   .watch-name,
@@ -197,6 +197,29 @@
 
 /* ─────────────────────────── Phones ──────────────────────────────── */
 
+/* Small tablets: tighten the top bar so the three-item nav clears the brand and equity. */
+@media (max-width: 860px) and (min-width: 761px) {
+  .topbar {
+    gap: 10px;
+  }
+  .nav-item {
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+  .top-equity {
+    grid-template-columns: auto;
+    grid-template-areas:
+      'label'
+      'value';
+  }
+  .top-equity-change {
+    display: none;
+  }
+  .top-equity-label {
+    font-size: 8px;
+  }
+}
+
 @media (max-width: 760px) {
   .topbar {
     display: flex;
@@ -250,12 +273,12 @@
     z-index: 3000;
     padding: 5px;
     border: 1px solid var(--line);
-    background: rgba(255, 254, 251, 0.92);
-    box-shadow: 0 18px 38px -14px rgba(20, 24, 19, 0.38), 0 2px 8px rgba(20, 24, 19, 0.08);
+    background: var(--glass-2);
+    box-shadow: var(--shadow-float);
     transform: translateX(-50%);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    transition: opacity 0.3s ease, transform 0.3s ease;
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    transition: opacity 0.3s ease, transform 0.3s ease, background 0.25s ease;
   }
   body.modal-open .main-nav {
     opacity: 0;
@@ -264,8 +287,8 @@
   .nav-thumb {
     top: 5px;
     height: calc(100% - 10px);
-    background: var(--ink);
-    box-shadow: 0 8px 16px -8px rgba(20, 24, 19, 0.55);
+    background: var(--solid-bg);
+    box-shadow: 0 8px 16px -8px rgba(2, 6, 23, 0.5);
   }
   .nav-item {
     height: 42px;
@@ -275,14 +298,10 @@
     font-size: 13px;
   }
   .nav-item.is-active {
-    color: #f8f4ea;
+    color: var(--solid-ink);
   }
   .nav-item.is-active:hover {
-    color: #f8f4ea;
-  }
-  .nav-badge {
-    background: rgba(255, 255, 255, 0.2);
-    color: #f8f4ea;
+    color: var(--solid-ink);
   }
 
   .tape {
@@ -732,6 +751,14 @@
   }
 }
 
+/* Tiny phones: keep the three-item bottom nav inside the viewport. */
+@media (max-width: 360px) {
+  .nav-item {
+    min-width: 0;
+    padding: 0 15px;
+  }
+}
+
 /* Short viewports: don't let overlays clip their CTA. */
 @media (max-height: 720px) {
   .overlay {
@@ -753,29 +780,29 @@
   }
 }
 
-/* Respect reduced motion everywhere. */
+/* Respect reduced motion everywhere (unless the user forces full motion in Settings). */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  html:not([data-motion='full']) *,
+  html:not([data-motion='full']) *::before,
+  html:not([data-motion='full']) *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  .tape {
+  html:not([data-motion='full']) .tape {
     overflow-x: auto;
   }
-  .tape-track {
+  html:not([data-motion='full']) .tape-track {
     animation: none !important;
     transform: none !important;
   }
-  .tape-group[aria-hidden='true'] {
+  html:not([data-motion='full']) .tape-group[aria-hidden='true'] {
     display: none;
   }
-  .price-svg.is-live .last-halo,
-  .market-pill[data-status='open'] .market-dot::after,
-  .live-chip[data-state='live'] .live-dot::after {
+  html:not([data-motion='full']) .price-svg.is-live .last-halo,
+  html:not([data-motion='full']) .market-pill[data-status='open'] .market-dot::after,
+  html:not([data-motion='full']) .live-chip[data-state='live'] .live-dot::after {
     animation: none !important;
     opacity: 0;
   }

@@ -12,7 +12,7 @@
   bottom: 16%;
   left: 6%;
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(20, 24, 19, 0.055), rgba(20, 24, 19, 0.012));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 6%, transparent), transparent);
   clip-path: polygon(0 82%, 14% 58%, 28% 68%, 44% 36%, 58% 50%, 72% 22%, 86% 32%, 100% 8%, 100% 100%, 0 100%);
 }
 .chart-loading .skeleton-chart-fill {
@@ -52,9 +52,9 @@
   padding: 12px 10px 12px 12px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
-  background: rgba(20, 25, 20, 0.97);
+  background: var(--toast-bg);
   color: #f5f1e6;
-  box-shadow: 0 26px 50px -22px rgba(10, 12, 9, 0.6), 0 6px 16px -8px rgba(10, 12, 9, 0.3);
+  box-shadow: 0 26px 50px -22px rgba(2, 6, 23, 0.6), 0 6px 16px -8px rgba(2, 6, 23, 0.3);
   pointer-events: auto;
   animation: toastIn 0.36s var(--ease-out) both;
   -webkit-backdrop-filter: blur(10px);
@@ -180,8 +180,8 @@ body.modal-open {
 .overlay-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(16, 19, 15, 0.5);
-  -webkit-backdrop-filter: blur(9px) saturate(0.9);
+  background: var(--backdrop);
+  -webkit-backdrop-filter: blur(10px) saturate(0.95);
   backdrop-filter: blur(9px) saturate(0.9);
   animation: backdropIn 0.32s ease both;
 }
@@ -195,13 +195,13 @@ body.modal-open {
   margin: auto;
   padding: 34px 36px 28px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 28px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
   background:
-    radial-gradient(520px 300px at 100% 0%, rgba(228, 166, 58, 0.22), transparent 62%),
-    radial-gradient(420px 280px at 0% 100%, rgba(121, 163, 143, 0.16), transparent 60%),
-    #fffefb;
-  box-shadow: 0 50px 110px -34px rgba(10, 12, 9, 0.62), 0 14px 34px -16px rgba(10, 12, 9, 0.28);
+    radial-gradient(520px 300px at 100% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%),
+    radial-gradient(420px 280px at 0% 100%, color-mix(in srgb, var(--accent-2) 10%, transparent), transparent 60%),
+    var(--surface);
+  box-shadow: var(--shadow-pop);
   animation: modalIn 0.46s var(--ease-out) both;
 }
 
@@ -212,7 +212,7 @@ body.modal-open {
   right: -50px;
   width: 230px;
   height: 230px;
-  border: 1px solid rgba(20, 24, 19, 0.07);
+  border: 1px solid var(--line);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -223,7 +223,7 @@ body.modal-open {
   right: 8px;
   width: 150px;
   height: 150px;
-  border: 1px dashed rgba(20, 24, 19, 0.08);
+  border: 1px dashed var(--line-2);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -238,12 +238,12 @@ body.modal-open {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(20, 24, 19, 0.05);
+  background: var(--hover);
   color: var(--muted);
   transition: background 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-spring);
 }
 .modal-close:hover {
-  background: rgba(20, 24, 19, 0.1);
+  background: var(--hover-2);
   color: var(--ink);
   transform: rotate(90deg);
 }
@@ -337,18 +337,18 @@ body.modal-open {
   height: 56px;
   padding: 0 18px 0 22px;
   border-radius: 16px;
-  background: var(--ink);
-  color: #f8f4ea;
+  background: var(--solid-bg);
+  color: var(--solid-ink);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.01em;
-  box-shadow: 0 16px 30px -16px rgba(20, 24, 19, 0.6);
+  box-shadow: 0 16px 30px -16px rgba(2, 6, 23, 0.6);
   transition: transform 0.18s var(--ease-out), background 0.2s ease, box-shadow 0.2s ease;
 }
 .intro-cta:hover {
-  background: #222922;
+  background: var(--solid-hover);
   transform: translateY(-1px);
-  box-shadow: 0 20px 34px -16px rgba(20, 24, 19, 0.62);
+  box-shadow: 0 20px 34px -16px rgba(2, 6, 23, 0.62);
 }
 .intro-cta:active {
   transform: translateY(0) scale(0.99);
@@ -392,10 +392,10 @@ body.modal-open {
   width: min(420px, 100%);
   margin: auto;
   padding: 28px 28px 24px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--line);
   border-radius: 24px;
   background: var(--surface);
-  box-shadow: 0 50px 110px -34px rgba(10, 12, 9, 0.62), 0 14px 34px -16px rgba(10, 12, 9, 0.28);
+  box-shadow: var(--shadow-pop);
   text-align: center;
   animation: modalIn 0.4s var(--ease-out) both;
 }
@@ -452,12 +452,12 @@ body.modal-open {
   background: var(--surface-2);
 }
 .btn-danger {
-  background: var(--down);
-  color: #fff8f5;
-  box-shadow: 0 12px 22px -14px rgba(194, 67, 54, 0.7);
+  background: linear-gradient(135deg, var(--sell-1), var(--sell-2));
+  color: #fff;
+  box-shadow: 0 12px 22px -14px rgba(2, 6, 23, 0.55);
 }
 .btn-danger:hover {
-  background: #ad382c;
+  filter: brightness(1.06);
 }
 .btn-ghost:active,
 .btn-danger:active {
@@ -497,7 +497,7 @@ body.modal-open {
   display: block;
   height: 10px;
   border-radius: 6px;
-  background: linear-gradient(90deg, #ece7dd 25%, #f8f5ee 37%, #ece7dd 63%);
+  background: linear-gradient(90deg, var(--skel-1) 25%, var(--skel-2) 37%, var(--skel-1) 63%);
   background-size: 400% 100%;
   animation: shimmer 1.6s ease infinite;
 }

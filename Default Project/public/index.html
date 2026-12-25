@@ -3,19 +3,38 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#F3F0E8" />
+    <meta name="theme-color" content="#f4f6f8" />
     <meta
       name="description"
       content="OpenBell is a paper-trading game with real stocks, live prices, limit orders and a mission to beat the S&P 500. Virtual money only."
     />
     <title>OpenBell — Paper trading, real markets</title>
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      /* Apply saved appearance preferences before first paint (no light/dark flash). */
+      (function () {
+        try {
+          var p = JSON.parse(localStorage.getItem('openbell:ui:v1') || '{}') || {};
+          var d = document.documentElement;
+          var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          d.dataset.theme = p.theme === 'dark' || p.theme === 'light' ? p.theme : dark ? 'dark' : 'light';
+          d.dataset.accent = ['emerald', 'ocean', 'violet', 'rose', 'amber'].indexOf(p.accent) >= 0 ? p.accent : 'emerald';
+          d.dataset.palette = p.palette === 'cb' ? 'cb' : 'standard';
+          d.dataset.font = ['geist', 'grotesk', 'editorial'].indexOf(p.font) >= 0 ? p.font : 'geist';
+          d.dataset.density = p.density === 'compact' ? 'compact' : 'comfortable';
+          d.dataset.motion = ['system', 'full', 'reduced'].indexOf(p.motion) >= 0 ? p.motion : 'system';
+          d.dataset.tape = p.tape === 'off' ? 'off' : 'on';
+          d.style.colorScheme = d.dataset.theme;
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/css/base.css" />
     <link rel="stylesheet" href="/css/trade.css" />
     <link rel="stylesheet" href="/css/portfolio.css" />
     <link rel="stylesheet" href="/css/overlays.css" />
+    <link rel="stylesheet" href="/css/theme.css" />
     <link rel="stylesheet" href="/css/responsive.css" />
   </head>
   <body>
@@ -25,9 +44,8 @@
         <button class="brand" type="button" data-nav="trade" aria-label="OpenBell — go to trading">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" width="32" height="32" fill="none">
-              <rect width="32" height="32" rx="9.5" fill="#141813" />
-              <path d="M8 21.5 13 16.5 17.5 19.5 24 11" stroke="#F8F4EA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="24" cy="11" r="2.7" fill="#F0B84B" />
+              <path d="M6.5 21.5 12 16 16.5 19.5 23 10.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="23" cy="10.5" r="2.9" fill="currentColor" />
             </svg>
           </span>
           <span class="brand-copy">
@@ -42,6 +60,7 @@
           <button class="nav-item" type="button" data-view="portfolio">
             Portfolio <span class="nav-badge" id="navBadge" hidden>0</span>
           </button>
+          <button class="nav-item" type="button" data-view="settings">Settings</button>
         </nav>
 
         <div class="topbar-right">
@@ -347,6 +366,238 @@
             </p>
           </footer>
         </section>
+
+        <!-- ══════════════════════ SETTINGS VIEW ══════════════════════ -->
+        <section class="view view-settings" id="viewSettings" aria-label="Settings" hidden>
+          <header class="settings-head">
+            <div>
+              <p class="eyebrow">Preferences <span class="version-chip" id="versionChip" data-version="1.0.2" aria-label="OpenBell version 1.0.2">v1.0.2</span></p>
+              <h1 class="settings-title">Make it yours</h1>
+              <p class="settings-sub">Theme, colour, type and motion for OpenBell. Changes apply instantly and are saved to this browser — your portfolio and progress are never touched.</p>
+            </div>
+            <button type="button" class="settings-reset" id="settingsReset">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 10a6 6 0 1 1-1.8-4.3" />
+                <path d="M16 3.6v3.2h-3.2" />
+              </svg>
+              Reset to defaults
+            </button>
+          </header>
+
+          <div class="settings-grid">
+            <div class="settings-col">
+              <!-- Appearance -->
+              <section class="settings-card panel" aria-labelledby="setAppearanceTitle">
+                <div class="settings-card-head">
+                  <span class="settings-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="4.1" />
+                      <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" />
+                    </svg>
+                  </span>
+                  <div>
+                    <h2 class="panel-title" id="setAppearanceTitle">Appearance</h2>
+                    <p class="settings-desc">Pick a theme and an accent colour that suits how you trade.</p>
+                  </div>
+                </div>
+
+                <div class="setting-block">
+                  <div class="setting-label-row">
+                    <span class="setting-label" id="setThemeLabel">Theme</span>
+                    <span class="setting-hint">System follows your device</span>
+                  </div>
+                  <div class="theme-grid" role="radiogroup" aria-labelledby="setThemeLabel">
+                    <button type="button" class="theme-option" role="radio" aria-checked="true" tabindex="0" data-ui-option="theme" data-value="system" data-ui-label="System theme">
+                      <span class="theme-preview" data-preview="system" aria-hidden="true"></span>
+                      <span class="option-label">System</span>
+                      <span class="option-check" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.4 4 4 8-9.4" /></svg>
+                      </span>
+                    </button>
+                    <button type="button" class="theme-option" role="radio" aria-checked="false" tabindex="-1" data-ui-option="theme" data-value="light" data-ui-label="Light theme">
+                      <span class="theme-preview" data-preview="light" aria-hidden="true"></span>
+                      <span class="option-label">Light</span>
+                      <span class="option-check" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.4 4 4 8-9.4" /></svg>
+                      </span>
+                    </button>
+                    <button type="button" class="theme-option" role="radio" aria-checked="false" tabindex="-1" data-ui-option="theme" data-value="dark" data-ui-label="Dark theme">
+                      <span class="theme-preview" data-preview="dark" aria-hidden="true"></span>
+                      <span class="option-label">Dark</span>
+                      <span class="option-check" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.4 4 4 8-9.4" /></svg>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="setting-block">
+                  <div class="setting-label-row">
+                    <span class="setting-label" id="setAccentLabel">Accent</span>
+                    <span class="setting-hint">Brand, focus and highlights</span>
+                  </div>
+                  <div class="accent-row" role="radiogroup" aria-labelledby="setAccentLabel">
+                    <button type="button" class="accent-option" role="radio" aria-checked="true" tabindex="0" data-ui-option="accent" data-accent-choice="emerald" data-value="emerald" data-ui-label="Emerald accent">
+                      <span class="accent-swatch" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.4 4 4 8-9.4" /></svg>
+                      </span>
+                      Emerald
+                    </button>
+                    <button type="button" class="accent-option" role="radio" aria-checked="false" tabindex="-1" data-ui-option="accent" data-accent-choice="ocean" data-value="ocean" data-ui-label="Ocean accent">
+                      <span class="accent-swatch" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.4 4 4 8-9.4" /></svg>
+                      </span>
+                      Ocean
+                    </button>
+                    <button type="button" class="accent-option" role="radio" aria-checked="false" tabindex="-1" data-ui-option="accent" data-accent-choice="violet" data-value="violet" data-ui-label="Violet accent">
+                      <span class="accent-swatch" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.4 4 4 8-9.4" /></svg>
+                      </span>
+                      Violet
+                    </button>
+                    <button type="button" class="accent-option" role="radio" aria-checked="false" tabindex="-1" data-ui-option="accent" data-accent-choice="rose" data-value="rose" data-ui-label="Rose accent">
+                      <span class="accent-swatch" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.4 4 4 8-9.4" /></svg>
+                      </span>
+                      Rose
+                    </button>
+                    <button type="button" class="accent-option" role="radio" aria-checked="false" tabindex="-1" data-ui-option="accent" data-accent-choice="amber" data-value="amber" data-ui-label="Amber accent">
+                      <span class="accent-swatch" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.4 4 4 8-9.4" /></svg>
+                      </span>
+                      Amber
+                    </button>
+                  </div>
+                </div>
+
+                <div class="setting-block">
+                  <div class="setting-label-row">
+                    <span class="setting-label" id="setPaletteLabel">Gain / loss colours</span>
+                  </div>
+                  <div class="seg-options seg-options-2 palette-options" role="radiogroup" aria-labelledby="setPaletteLabel">
+                    <button type="button" class="pill-option" role="radio" aria-checked="true" tabindex="0" data-ui-option="palette" data-value="standard" data-ui-label="Standard gain and loss colours">
+                      <span class="palette-chips" aria-hidden="true"><i class="pc-up">+1.2%</i><i class="pc-down">-0.8%</i></span>
+                      <span class="choice-copy"><b>Standard</b><span>Green for gains, red for losses</span></span>
+                    </button>
+                    <button type="button" class="pill-option" role="radio" aria-checked="false" tabindex="-1" data-ui-option="palette" data-value="cb" data-ui-label="Colourblind-safe gain and loss colours">
+                      <span class="palette-chips" aria-hidden="true"><i class="pc-up">+1.2%</i><i class="pc-down">-0.8%</i></span>
+                      <span class="choice-copy"><b>Colourblind-safe</b><span>Blue for gains, orange for losses</span></span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div class="settings-col">
+              <!-- Typography & layout -->
+              <section class="settings-card panel" aria-labelledby="setTypeTitle">
+                <div class="settings-card-head">
+                  <span class="settings-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 19 11 5h2l6 14" />
+                      <path d="M7.6 14.2h8.8" />
+                    </svg>
+                  </span>
+                  <div>
+                    <h2 class="panel-title" id="setTypeTitle">Typography &amp; layout</h2>
+                    <p class="settings-desc">Change the voice of the interface and how much fits on screen.</p>
+                  </div>
+                </div>
+
+                <div class="setting-block">
+                  <div class="setting-label-row">
+                    <span class="setting-label" id="setFontLabel">Typeface</span>
+                    <span class="setting-hint">Display &amp; body pairing</span>
+                  </div>
+                  <div class="font-grid" role="radiogroup" aria-labelledby="setFontLabel">
+                    <button type="button" class="theme-option font-option" role="radio" aria-checked="true" tabindex="0" data-ui-option="font" data-value="geist" data-ui-label="Geist typeface">
+                      <span class="font-sample font-sample-geist" aria-hidden="true">Ag</span>
+                      <span class="choice-copy"><b>Geist</b><span>Clean geometric sans</span></span>
+                      <span class="option-check" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.4 4 4 8-9.4" /></svg>
+                      </span>
+                    </button>
+                    <button type="button" class="theme-option font-option" role="radio" aria-checked="false" tabindex="-1" data-ui-option="font" data-value="grotesk" data-ui-label="Space Grotesk typeface">
+                      <span class="font-sample font-sample-grotesk" aria-hidden="true">Ag</span>
+                      <span class="choice-copy"><b>Space Grotesk</b><span>Quirky, technical display</span></span>
+                      <span class="option-check" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.4 4 4 8-9.4" /></svg>
+                      </span>
+                    </button>
+                    <button type="button" class="theme-option font-option" role="radio" aria-checked="false" tabindex="-1" data-ui-option="font" data-value="editorial" data-ui-label="Editorial typeface">
+                      <span class="font-sample font-sample-editorial" aria-hidden="true">Ag</span>
+                      <span class="choice-copy"><b>Editorial</b><span>Serif headlines, warm tone</span></span>
+                      <span class="option-check" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.4 4 4 8-9.4" /></svg>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="setting-block">
+                  <div class="setting-label-row">
+                    <span class="setting-label" id="setDensityLabel">Density</span>
+                    <span class="setting-hint">Compact fits more on screen</span>
+                  </div>
+                  <div class="seg-options" role="radiogroup" aria-labelledby="setDensityLabel">
+                    <button type="button" class="pill-option" role="radio" aria-checked="true" tabindex="0" data-ui-option="density" data-value="comfortable" data-ui-label="Comfortable density">Comfortable</button>
+                    <button type="button" class="pill-option" role="radio" aria-checked="false" tabindex="-1" data-ui-option="density" data-value="compact" data-ui-label="Compact density">Compact</button>
+                  </div>
+                </div>
+
+                <div class="setting-row">
+                  <div>
+                    <span class="setting-label" id="setTapeLabel">Ticker tape</span>
+                    <p class="setting-desc-inline">Show the scrolling market strip beneath the top bar.</p>
+                  </div>
+                  <button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="setTapeLabel" data-ui-switch="tape">
+                    <span class="switch-thumb" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </section>
+
+              <!-- Motion & shortcuts -->
+              <section class="settings-card panel" aria-labelledby="setMotionTitle">
+                <div class="settings-card-head">
+                  <span class="settings-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M13.2 3.5 5.8 13h5l-1 7.5L17.4 11h-5l.8-7.5Z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <h2 class="panel-title" id="setMotionTitle">Motion &amp; shortcuts</h2>
+                    <p class="settings-desc">Reduce animation if movement bothers you, or keep everything in motion.</p>
+                  </div>
+                </div>
+
+                <div class="setting-block">
+                  <div class="setting-label-row">
+                    <span class="setting-label" id="setMotionLabel">Animation</span>
+                    <span class="setting-hint">System respects your OS setting</span>
+                  </div>
+                  <div class="seg-options seg-options-2" role="radiogroup" aria-labelledby="setMotionLabel">
+                    <button type="button" class="pill-option" role="radio" aria-checked="true" tabindex="0" data-ui-option="motion" data-value="system" data-ui-label="Animation: system default">System default</button>
+                    <button type="button" class="pill-option" role="radio" aria-checked="false" tabindex="-1" data-ui-option="motion" data-value="full" data-ui-label="Animation: full motion">Full motion</button>
+                    <button type="button" class="pill-option" role="radio" aria-checked="false" tabindex="-1" data-ui-option="motion" data-value="reduced" data-ui-label="Animation: reduced motion">Reduced motion</button>
+                  </div>
+                </div>
+
+                <div class="setting-block" role="group" aria-labelledby="setKeysLabel">
+                  <div class="setting-label-row">
+                    <span class="setting-label" id="setKeysLabel">Keyboard shortcuts</span>
+                  </div>
+                  <ul class="shortcut-list">
+                    <li><span>Focus stock search</span><span class="shortcut-keys"><kbd>/</kbd></span></li>
+                    <li><span>Close a dialog or clear search</span><span class="shortcut-keys"><kbd>Esc</kbd></span></li>
+                    <li><span>Cycle the chart range from a focused range tab</span><span class="shortcut-keys"><kbd>←</kbd><kbd>→</kbd></span></li>
+                    <li><span>Place the trade from the shares or limit field</span><span class="shortcut-keys"><kbd>Enter</kbd></span></li>
+                  </ul>
+                  <p class="settings-note">Preferences are saved in this browser, separately from your portfolio. Resetting your portfolio keeps these settings.</p>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
 
@@ -364,9 +615,8 @@
         <div class="intro-top">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" width="32" height="32" fill="none">
-              <rect width="32" height="32" rx="9.5" fill="#141813" />
-              <path d="M8 21.5 13 16.5 17.5 19.5 24 11" stroke="#F8F4EA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="24" cy="11" r="2.7" fill="#F0B84B" />
+              <path d="M6.5 21.5 12 16 16.5 19.5 23 10.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="23" cy="10.5" r="2.9" fill="currentColor" />
             </svg>
           </span>
           <span class="intro-kicker" id="introKicker">OpenBell · Paper Exchange</span>

@@ -13,7 +13,8 @@
   padding: 22px 24px 20px;
   overflow: hidden;
   background:
-    radial-gradient(520px 260px at 100% 0%, rgba(228, 166, 58, 0.14), transparent 66%),
+    radial-gradient(520px 280px at 100% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 66%),
+    radial-gradient(420px 240px at 0% 100%, color-mix(in srgb, var(--amber) 9%, transparent), transparent 64%),
     var(--surface);
 }
 
@@ -78,7 +79,7 @@
   padding: 0 10px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: rgba(246, 243, 235, 0.7);
+  background: var(--surface-2);
   color: var(--ink-2);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -88,12 +89,12 @@
   transition: color 0.3s ease, background 0.3s ease, border-color 0.3s ease;
 }
 .hero-pill.up {
-  border-color: rgba(10, 122, 85, 0.18);
+  border-color: color-mix(in srgb, var(--up) 28%, transparent);
   background: var(--up-soft);
   color: var(--up);
 }
 .hero-pill.down {
-  border-color: rgba(194, 67, 54, 0.16);
+  border-color: color-mix(in srgb, var(--down) 26%, transparent);
   background: var(--down-soft);
   color: var(--down);
 }
@@ -134,7 +135,7 @@
   border-radius: 3px;
 }
 .alloc-dot.invested {
-  background: var(--ink);
+  background: var(--accent);
 }
 .alloc-dot.cash {
   background: var(--amber);
@@ -156,10 +157,10 @@
   transition: width 0.65s var(--ease-out);
 }
 .alloc-fill.invested {
-  background: linear-gradient(90deg, #1f2620, var(--ink));
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
 }
 .alloc-fill.cash {
-  background: linear-gradient(90deg, #e9b458, var(--amber));
+  background: linear-gradient(90deg, var(--amber), var(--amber-2));
 }
 
 .alloc-note {
@@ -442,7 +443,7 @@
   transition: background 0.2s ease;
 }
 .positions-table tbody tr:hover {
-  background: rgba(246, 243, 235, 0.6);
+  background: var(--hover);
 }
 
 .pos-stock {
@@ -523,9 +524,9 @@
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 .mini-trade-btn:hover {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: #f8f4ea;
+  border-color: var(--solid-bg);
+  background: var(--solid-bg);
+  color: var(--solid-ink);
 }
 .mini-trade-btn:active {
   transform: scale(0.95);
@@ -713,7 +714,7 @@
   width: 0;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #d69228, var(--amber));
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
   transition: width 0.7s var(--ease-out);
 }
 
@@ -771,9 +772,9 @@
   transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 .goal.is-done .goal-check {
-  border-color: var(--up);
-  background: var(--up);
-  color: #f7f3e9;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .goal-copy {

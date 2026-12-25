@@ -17,6 +17,7 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const APP_VERSION = '1.0.2';
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
 const STARTING_CASH = 100000;
@@ -321,6 +322,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/health') {
       sendJson(res, 200, {
         ok: true,
+        version: APP_VERSION,
         quotes: feed.quotes.length,
         stale: feed.stale,
         fetchedAt: feed.fetchedAt,
@@ -364,6 +366,7 @@ function printBanner(url) {
   const lines = [
     '',
     '  OPENBELL · paper exchange',
+    `  Version: v${APP_VERSION}`,
     `  Local:   ${url}`,
     `  Market:  ${m.label}${m.reason ? ` (${m.reason})` : ''} · New York time`,
     '  Data:    Yahoo Finance public quotes · paper trading only',
