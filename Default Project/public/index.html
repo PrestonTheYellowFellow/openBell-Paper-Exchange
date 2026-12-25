@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F3F0E8" />
+    <meta
+      name="description"
+      content="OpenBell is a paper-trading game with real stocks, live prices, limit orders and a mission to beat the S&P 500. Virtual money only."
+    />
+    <title>OpenBell — Paper trading, real markets</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/trade.css" />
+    <link rel="stylesheet" href="/css/portfolio.css" />
+    <link rel="stylesheet" href="/css/overlays.css" />
+    <link rel="stylesheet" href="/css/responsive.css" />
+  </head>
+  <body>
+    <div id="app" class="app is-booting">
+      <!-- ───────────────────────── Top bar ───────────────────────── -->
+      <header class="topbar">
+        <button class="brand" type="button" data-nav="trade" aria-label="OpenBell — go to trading">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="32" height="32" fill="none">
+              <rect width="32" height="32" rx="9.5" fill="#141813" />
+              <path d="M8 21.5 13 16.5 17.5 19.5 24 11" stroke="#F8F4EA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="24" cy="11" r="2.7" fill="#F0B84B" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">OpenBell</span>
+            <span class="brand-tag">Paper Exchange</span>
+          </span>
+        </button>
+
+        <nav class="main-nav" aria-label="Sections">
+          <span class="nav-thumb" aria-hidden="true"></span>
+          <button class="nav-item is-active" type="button" data-view="trade" aria-current="page">Trade</button>
+          <button class="nav-item" type="button" data-view="portfolio">
+            Portfolio <span class="nav-badge" id="navBadge" hidden>0</span>
+          </button>
+        </nav>
+
+        <div class="topbar-right">
+          <div class="market-pill" id="marketPill" data-status="closed" role="status">
+            <span class="market-dot" aria-hidden="true"></span>
+            <span class="market-copy">
+              <span class="market-label" id="marketLabel">Connecting…</span>
+              <span class="market-sub" id="marketSub">—</span>
+            </span>
+          </div>
+
+          <div class="top-equity" title="Total portfolio value">
+            <span class="top-equity-label">Equity</span>
+            <span class="top-equity-value" id="topEquity">$100,000.00</span>
+            <span class="top-equity-change flat" id="topDayChange">$0.00 today</span>
+          </div>
+
+          <button class="icon-btn" id="helpBtn" type="button" aria-label="How to play" title="How to play">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.2" />
+              <path d="M9.6 9.3a2.45 2.45 0 1 1 3.55 2.2c-.8.45-1.15.95-1.15 1.75" />
+              <circle cx="12" cy="16.7" r="0.8" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ──────────────────────── Ticker tape ─────────────────────── -->
+      <div class="tape" aria-label="Market overview">
+        <div class="tape-track" id="tapeTrack"></div>
+      </div>
+
+      <main class="main">
+        <!-- ═══════════════════════ TRADE VIEW ═══════════════════════ -->
+        <section class="view view-trade is-active" id="viewTrade" aria-label="Trade">
+          <div class="trade-grid">
+            <!-- Watchlist -->
+            <aside class="watch-panel panel" aria-label="Watchlist">
+              <div class="watch-head">
+                <div>
+                  <p class="eyebrow">Markets</p>
+                  <h2 class="panel-title">Watchlist</h2>
+                </div>
+                <span class="live-chip" id="liveChip" data-state="connecting">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <span id="liveText">Connecting</span>
+                </span>
+              </div>
+              <label class="search" for="watchSearch">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.7" />
+                  <path d="m16 16 4.2 4.2" />
+                </svg>
+                <input id="watchSearch" type="search" placeholder="Search stocks" autocomplete="off" spellcheck="false" aria-label="Search stocks" />
+                <kbd class="search-kbd" aria-hidden="true">/</kbd>
+              </label>
+              <div class="watch-list" id="watchList" role="listbox" aria-label="Stocks"></div>
+              <p class="watch-empty" id="watchEmpty" hidden></p>
+              <p class="watch-foot">Real quotes · Yahoo Finance</p>
+            </aside>
+
+            <!-- Chart + stats -->
+            <div class="center-col">
+              <header class="stock-head">
+                <div class="stock-id">
+                  <span class="symbol-badge" id="stockSymbol">—</span>
+                  <div class="stock-id-copy">
+                    <h1 class="stock-name" id="stockName">Loading market…</h1>
+                    <p class="stock-meta" id="stockMeta">Connecting to live data</p>
+                  </div>
+                </div>
+                <div class="stock-quote">
+                  <div class="price-row">
+                    <span class="big-price" id="bigPrice">$0.00</span>
+                    <span class="change-pill flat" id="mainChange">0.00%</span>
+                  </div>
+                  <p class="price-sub" id="priceSub">Waiting for the first quote</p>
+                </div>
+              </header>
+
+              <section class="chart-card panel" aria-label="Price chart">
+                <div class="chart-head">
+                  <div class="range-tabs" id="rangeTabs" data-index="0" role="tablist" aria-label="Chart time range">
+                    <span class="range-thumb" aria-hidden="true"></span>
+                    <button type="button" class="range-tab is-active" data-range="1D" role="tab" aria-selected="true">1D</button>
+                    <button type="button" class="range-tab" data-range="5D" role="tab" aria-selected="false">5D</button>
+                    <button type="button" class="range-tab" data-range="1M" role="tab" aria-selected="false">1M</button>
+                    <button type="button" class="range-tab" data-range="6M" role="tab" aria-selected="false">6M</button>
+                    <button type="button" class="range-tab" data-range="1Y" role="tab" aria-selected="false">1Y</button>
+                  </div>
+                  <div class="chart-legend" id="chartLegend">
+                    <span class="legend-dot" id="legendDot" aria-hidden="true"></span>
+                    <span class="legend-value" id="chartReturn">0.00%</span>
+                    <span class="legend-muted" id="chartBaselineLabel">vs prev close</span>
+                  </div>
+                </div>
+                <div class="chart-stage" id="chartStage"></div>
+                <div class="chart-foot">
+                  <span id="chartFootLeft">—</span>
+                  <span id="chartFootRight">—</span>
+                </div>
+              </section>
+
+              <section class="stats-row panel" id="statsRow" aria-label="Key statistics"></section>
+            </div>
+
+            <!-- Order ticket -->
+            <aside class="right-col">
+              <section class="ticket panel" aria-label="Order ticket">
+                <div class="ticket-head">
+                  <div>
+                    <p class="eyebrow">Order ticket</p>
+                    <h2 class="panel-title">Place a trade</h2>
+                  </div>
+                  <span class="ticket-symbol" id="ticketSymbol">—</span>
+                </div>
+
+                <div class="seg side-seg" id="sideToggle" data-value="buy" role="group" aria-label="Buy or sell">
+                  <span class="seg-thumb" aria-hidden="true"></span>
+                  <button type="button" class="seg-btn is-active" data-value="buy" aria-pressed="true">Buy</button>
+                  <button type="button" class="seg-btn" data-value="sell" aria-pressed="false">Sell</button>
+                </div>
+
+                <div class="field-row">
+                  <label class="field-label" for="qtyInput">Shares</label>
+                  <span class="field-hint" id="qtyHint">Buying power $100,000.00</span>
+                </div>
+                <div class="qty-control">
+                  <button type="button" class="qty-step" id="qtyMinus" aria-label="Decrease shares">
+                    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 10h10" /></svg>
+                  </button>
+                  <input id="qtyInput" type="text" inputmode="numeric" pattern="[0-9]*" value="1" autocomplete="off" aria-label="Number of shares" />
+                  <button type="button" class="qty-step" id="qtyPlus" aria-label="Increase shares">
+                    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 5v10M5 10h10" /></svg>
+                  </button>
+                </div>
+                <div class="quick-row" id="quickRow" aria-label="Quick quantities">
+                  <button type="button" data-pct="0.25">25%</button>
+                  <button type="button" data-pct="0.5">50%</button>
+                  <button type="button" data-pct="0.75">75%</button>
+                  <button type="button" data-pct="1">Max</button>
+                </div>
+
+                <div class="order-type-row">
+                  <span class="field-label">Order type</span>
+                  <div class="seg seg-mini" id="typeToggle" data-value="market" role="group" aria-label="Order type">
+                    <span class="seg-thumb" aria-hidden="true"></span>
+                    <button type="button" class="seg-btn is-active" data-value="market" aria-pressed="true">Market</button>
+                    <button type="button" class="seg-btn" data-value="limit" aria-pressed="false">Limit</button>
+                  </div>
+                </div>
+
+                <div class="limit-wrap" id="limitWrap" aria-hidden="true">
+                  <div class="limit-inner">
+                    <div class="limit-input">
+                      <span aria-hidden="true">$</span>
+                      <input id="limitInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Limit price" aria-label="Limit price" />
+                    </div>
+                    <p class="limit-hint" id="limitHint">Order fills at this price or better.</p>
+                  </div>
+                </div>
+
+                <dl class="cost-rows">
+                  <div>
+                    <dt id="estPriceLabel">Est. price</dt>
+                    <dd id="estPrice">$0.00</dd>
+                  </div>
+                  <div>
+                    <dt>Commission</dt>
+                    <dd>$0.00</dd>
+                  </div>
+                  <div class="cost-total">
+                    <dt id="estTotalLabel">Est. total</dt>
+                    <dd id="estTotal">$0.00</dd>
+                  </div>
+                </dl>
+
+                <button type="button" class="trade-btn buy" id="tradeBtn">
+                  <span id="tradeBtnText">Buy 1 share</span>
+                  <span class="trade-btn-icon" id="tradeBtnIcon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" /></svg>
+                  </span>
+                </button>
+                <p class="ticket-note" id="ticketNote"></p>
+              </section>
+
+              <section class="mini-panel panel" id="positionCard" hidden></section>
+              <section class="mini-panel panel" id="tradeOrdersCard" hidden></section>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ═════════════════════ PORTFOLIO VIEW ═════════════════════ -->
+        <section class="view view-portfolio" id="viewPortfolio" aria-label="Portfolio" hidden>
+          <div class="portfolio-top">
+            <section class="equity-card panel">
+              <div class="equity-card-head">
+                <p class="eyebrow">Total equity</p>
+                <span class="equity-delta" id="pfTotalPill">—</span>
+              </div>
+              <div class="hero-equity" id="pfEquity">$100,000.00</div>
+              <div class="hero-pills">
+                <span class="hero-pill" id="pfDayPill">$0.00 today</span>
+                <span class="hero-pill" id="pfUnrealizedPill">$0.00 unrealized</span>
+                <span class="hero-pill" id="pfRealizedPill">$0.00 realized</span>
+              </div>
+              <div class="alloc-block">
+                <div class="alloc-labels">
+                  <span><i class="alloc-dot invested" aria-hidden="true"></i>Invested <b id="pfInvested">$0.00</b></span>
+                  <span><i class="alloc-dot cash" aria-hidden="true"></i>Cash <b id="pfCash">$100,000.00</b></span>
+                </div>
+                <div class="alloc-bar" aria-hidden="true">
+                  <span class="alloc-fill invested" id="allocInvested"></span>
+                  <span class="alloc-fill cash" id="allocCash"></span>
+                </div>
+                <p class="alloc-note" id="allocNote">100% in cash. Ready when you are.</p>
+              </div>
+            </section>
+
+            <section class="bench-card" aria-label="Benchmark">
+              <div class="bench-head">
+                <p class="eyebrow light">The mission</p>
+                <span class="alpha-pill flat" id="alphaPill">Even</span>
+              </div>
+              <h2 class="bench-title">Beat the <em>S&amp;P 500.</em></h2>
+              <p class="bench-sub" id="benchSub">Your return since day one, measured against the index.</p>
+              <div class="race" aria-label="Return compared with the S and P 500">
+                <div class="race-row">
+                  <div class="race-label"><span>You</span><b id="raceYouPct">0.00%</b></div>
+                  <div class="race-track"><span class="race-zero" aria-hidden="true"></span><span class="race-fill you" id="raceYouBar"></span></div>
+                </div>
+                <div class="race-row">
+                  <div class="race-label"><span>S&amp;P 500</span><b id="raceSpPct">0.00%</b></div>
+                  <div class="race-track"><span class="race-zero" aria-hidden="true"></span><span class="race-fill sp" id="raceSpBar"></span></div>
+                </div>
+                <div class="race-scale" aria-hidden="true">
+                  <span id="raceLeft">-2%</span><span>0</span><span id="raceRight">+2%</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="portfolio-grid">
+            <div class="portfolio-main">
+              <section class="positions-card panel">
+                <div class="section-head">
+                  <div>
+                    <p class="eyebrow">Holdings</p>
+                    <h2 class="panel-title">Positions <span class="count-chip" id="posCount">0</span></h2>
+                  </div>
+                  <button type="button" class="text-btn with-arrow" id="addTradeBtn">
+                    New trade
+                    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" /></svg>
+                  </button>
+                </div>
+                <div id="positionsWrap"></div>
+              </section>
+
+              <section class="activity-card panel">
+                <div class="section-head">
+                  <div>
+                    <p class="eyebrow">Ledger</p>
+                    <h2 class="panel-title">Recent activity</h2>
+                  </div>
+                  <button type="button" class="text-btn" id="activityToggle" hidden>View all</button>
+                </div>
+                <div id="activityList"></div>
+              </section>
+            </div>
+
+            <aside class="portfolio-side">
+              <section class="rank-card panel">
+                <div class="rank-head">
+                  <div>
+                    <p class="eyebrow">Trader rank</p>
+                    <h2 class="rank-name" id="rankName">Rookie</h2>
+                  </div>
+                  <span class="rank-xp" id="rankXp">0 XP</span>
+                </div>
+                <div class="rank-progress" role="progressbar" aria-label="Progress to next rank" id="rankProgress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <span id="rankBar"></span>
+                </div>
+                <p class="rank-next" id="rankNext">Next rank at 75 XP</p>
+                <div class="goals-head">
+                  <span>Goals</span>
+                  <span id="goalsCount">0 / 7</span>
+                </div>
+                <ul class="goals-list" id="goalsList"></ul>
+              </section>
+
+              <section class="orders-card panel" id="pfOrdersCard" hidden></section>
+            </aside>
+          </div>
+
+          <footer class="portfolio-foot">
+            <div class="foot-actions">
+              <button type="button" class="text-btn" id="howToBtn">How to play</button>
+              <span class="foot-sep" aria-hidden="true">·</span>
+              <button type="button" class="text-btn danger" id="resetBtn">Reset portfolio</button>
+            </div>
+            <p class="foot-note">
+              OpenBell is a paper-trading game. Quotes come from Yahoo Finance and may be delayed. Orders are simulated at the last traded price outside regular market hours. No real money, no real trades.
+            </p>
+          </footer>
+        </section>
+      </main>
+    </div>
+
+    <!-- Toasts -->
+    <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+    <div class="sr-only" id="srAnnouncer" aria-live="polite"></div>
+
+    <!-- Intro / how to play -->
+    <div class="overlay" id="introOverlay" hidden>
+      <div class="overlay-backdrop" id="introBackdrop"></div>
+      <section class="intro-card" role="dialog" aria-modal="true" aria-labelledby="introTitle" aria-describedby="introSub">
+        <button class="modal-close" id="introClose" type="button" aria-label="Close" hidden>
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
+        </button>
+        <div class="intro-top">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="32" height="32" fill="none">
+              <rect width="32" height="32" rx="9.5" fill="#141813" />
+              <path d="M8 21.5 13 16.5 17.5 19.5 24 11" stroke="#F8F4EA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="24" cy="11" r="2.7" fill="#F0B84B" />
+            </svg>
+          </span>
+          <span class="intro-kicker" id="introKicker">OpenBell · Paper Exchange</span>
+        </div>
+        <h1 class="intro-title" id="introTitle">Trade the <em>real market.</em><br />Risk nothing.</h1>
+        <p class="intro-sub" id="introSub">
+          Start with <strong>$100,000</strong> in virtual cash. Buy and sell real stocks at live prices, set limit orders, and see if you can beat the S&amp;P 500.
+        </p>
+        <div class="intro-steps">
+          <div class="intro-step">
+            <span class="step-no">01</span>
+            <div>
+              <b>Real stocks, live prices</b>
+              <p>Market leaders from the NASDAQ and NYSE, streaming as the market moves.</p>
+            </div>
+          </div>
+          <div class="intro-step">
+            <span class="step-no">02</span>
+            <div>
+              <b>Real mechanics</b>
+              <p>Market and limit orders, average cost, buying power, realized P&amp;L.</p>
+            </div>
+          </div>
+          <div class="intro-step">
+            <span class="step-no">03</span>
+            <div>
+              <b>A game worth winning</b>
+              <p>Earn XP, climb from Rookie to Market Wizard, and try to beat the S&amp;P 500.</p>
+            </div>
+          </div>
+        </div>
+        <button class="intro-cta" id="introCta" type="button">
+          <span id="introCtaText">Claim $100,000</span>
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" /></svg>
+        </button>
+        <p class="intro-foot">
+          <span>No sign-up</span><span>Virtual money only</span><span>Saved in this browser</span>
+        </p>
+      </section>
+    </div>
+
+    <!-- Reset confirmation -->
+    <div class="overlay" id="resetOverlay" hidden>
+      <div class="overlay-backdrop" id="resetBackdrop"></div>
+      <section class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetDesc">
+        <span class="confirm-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8h6V7M7 7l.8 12.2h8.4L17 7M10 11v4.5M14 11v4.5" /></svg>
+        </span>
+        <h2 id="resetTitle">Reset your portfolio?</h2>
+        <p id="resetDesc">This clears your positions, open orders, activity and rank. You'll start fresh with $100,000 in virtual cash.</p>
+        <div class="confirm-actions">
+          <button class="btn-ghost" id="resetCancel" type="button">Keep playing</button>
+          <button class="btn-danger" id="resetConfirm" type="button">Reset everything</button>
+        </div>
+      </section>
+    </div>
+
+    <noscript>
+      <div class="noscript">OpenBell needs JavaScript to stream live quotes. Please enable it and reload.</div>
+    </noscript>
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
